@@ -1,0 +1,86 @@
+# Opening Trainer
+
+A free, local-only chess opening trainer: store your repertoire as a move tree and
+drill it with spaced repetition (FSRS). No server, no account — everything lives in
+your browser's IndexedDB.
+
+## Run it
+
+```bash
+npm install
+npm run dev        # open the URL it prints (http://localhost:5173)
+npm test           # unit tests
+npm run build      # static build in dist/ (any static host works)
+```
+
+On first run the openings in [`data/`](data/) are imported automatically. Today that
+is the **Alien Gambit** (White vs the Caro-Kann: 1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nf6
+5.Ng5 h6 6.Nxf7) in a repertoire called "White". Its opponent replies come from the
+Lichess opening explorer, cut below ~5% of games; see the comment at the top of
+`data/alien-gambit.pgn` for sources and method.
+
+## Using it
+
+- **Learn** — the app picks the next line with unlearned moves, shows it once
+  (arrows + comments, ←/→ to step), then you play it back. New cards per day are
+  capped (default 10, change it under Settings).
+- **Review** — due cards are grouped by line. The app auto-plays the line from the
+  start and stops at each due move. Grading is automatic:
+
+  | On the board                         | FSRS grade |
+  | ------------------------------------ | ---------- |
+  | right first try, under 3 s           | Easy       |
+  | right first try                      | Good       |
+  | right after one wrong try            | Hard       |
+  | two wrong tries, or you used a hint  | Again      |
+
+  A card graded Again comes back later in the same session until you play it right.
+- **Edit** — play moves on the board to add them (one move of yours per position,
+  any number of opponent replies), click a move to go there, ✕ to delete a move
+  (positions still reachable by another move order are kept), and comment on moves.
+- **Backup** — Export/Import JSON backup on the home page (import replaces
+  everything). Each repertoire can also be exported as PGN.
+
+Positions are keyed by FEN without move counters, so transpositions share one
+node and one card.
+
+## Add another opening
+
+Openings are data, not code. Two ways:
+
+1. **From the app:** on the home page, *Import PGN* next to a repertoire (or paste
+   PGN in the editor). Variations become branches and `{ comments }` show while
+   learning.
+2. **Bundled, loaded on first run:** drop a `.pgn` file into `data/` with these
+   headers, then reload the app:
+
+   ```
+   [Color "black"]               ; the side you play: "white" or "black" (required)
+   [Repertoire "Black"]          ; repertoire to add it to; created if missing
+   ```
+
+   A file is imported again whenever its content changes. Imports only add moves,
+   so learning progress is kept; to remove a line, delete it in the editor.
+   Several openings for the same color can share one repertoire.
+
+PGN rules that matter:
+
+- Put a variation right **after** the move it replaces: `3. Nc3 dxe4 (3... Nf6 4. e5) 4. Nxe4`.
+- Give only **one move of yours** per position. If a PGN offers two, the first is
+  kept and the import reports a conflict.
+- Order opponent replies by importance: the main line is taught first, then
+  variations in the order written.
+- `npm test` checks every file in `data/` for illegal moves and conflicts.
+
+## Code map
+
+- `src/lib/fen.ts` — FEN normalization, move helpers
+- `src/lib/pgn.ts` — PGN parser (variations, comments, NAGs) and writer
+- `src/lib/db.ts` — Dexie schema: repertoires, positions, moves, cards, reviewLog
+- `src/lib/repertoire.ts` — add/delete/comment moves, PGN import/export, line enumeration
+- `src/lib/scheduling.ts` — grading rules and ts-fsrs wrapper
+- `src/lib/session.ts` — learn/review planning, daily cap, review logging
+- `src/lib/seed.ts` — imports `data/*.pgn` on first run
+- `src/components/` — board (chessground), trainer, editor
+
+chessground is GPL-3.0: fine for personal use; it matters only if you distribute the app.

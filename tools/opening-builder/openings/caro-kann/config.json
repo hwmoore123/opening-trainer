@@ -1,0 +1,33 @@
+{
+  "output": "data/caro-kann.pgn",
+  "color": "black",
+  "throughMove": 10,
+  "fixed": "e4 c6",
+  "onlyReplies": { "": ["e4"] },
+  "choices": [
+    { "after": "e4 c6 d4 d5 Nc3", "play": "dxe4", "why": "Classical: take on e4 and develop the light-squared bishop next." },
+    { "after": "e4 c6 d4 d5 Nd2", "play": "dxe4", "why": "Same Classical structure against 3.Nd2." },
+    { "after": "e4 c6 d4 d5 Nc3 dxe4 Nxe4", "play": "Bf5", "why": "4...Bf5, the Classical main line. It also sidesteps the Alien Gambit, which needs 4...Nf6 5.Ng5 h6." },
+    { "after": "e4 c6 d4 d5 e5", "play": "Bf5", "why": "Advance: 3...Bf5 develops the bishop outside the pawn chain before ...e6." },
+    { "after": "e4 c6 d4 d5 exd5", "play": "cxd5", "why": "Exchange: recapture toward the centre." }
+  ],
+  "explorer": {
+    "speeds": "blitz,rapid,classical",
+    "ratings": "1400,1600,1800,2000,2200"
+  },
+  "thresholds": {
+    "replyShare": 0.025,
+    "replyMinGames": 200,
+    "minLineShare": 0.003,
+    "candShare": 0.1,
+    "candMinGames": 100,
+    "maxEvalLoss": 100
+  },
+  "pgnHeaders": {
+    "Event": "Caro-Kann",
+    "Repertoire": "Caro-Kann",
+    "Color": "black",
+    "Opening": "Caro-Kann Defense",
+    "ECO": "B10-B19"
+  }
+}

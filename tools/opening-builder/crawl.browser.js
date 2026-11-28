@@ -13,6 +13,8 @@
   const S = /*SETTINGS*/ {} /*END*/;
   const cacheKey = 'openingBuilderCache:' + S.name;
   const C = (window.__crawl = { nodes: JSON.parse(localStorage.getItem(cacheKey) || '{}'), prob: {}, requests: 0, waits: 0, errors: [] });
+  // The cache is best-effort: if localStorage is full the crawl carries on without it.
+  const save = () => { try { localStorage.setItem(cacheKey, JSON.stringify(C.nodes)); } catch { console.warn('cache not saved (storage full)'); } };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const url = (play) => 'https://explorer.lichess.org/lichess?variant=standard&play=' + play + '&speeds=' + S.speeds + '&ratings=' + S.ratings + '&source=analysis';
   const sign = S.mine === 'w' ? 1 : -1;
@@ -51,7 +53,7 @@
         const data = await get(path);
         const total = data.white + data.draws + data.black;
         node = C.nodes[path] = { side: ply % 2 === 0 ? 'w' : 'b', total, moves: data.moves.map((m) => mk(m, total)) };
-        if (C.requests % 20 === 0) { localStorage.setItem(cacheKey, JSON.stringify(C.nodes)); console.log(Object.keys(C.prob).length + ' positions so far'); }
+        if (C.requests % 20 === 0) { save(); console.log(Object.keys(C.prob).length + ' positions so far'); }
         await sleep(300);
       }
       if (node.side === S.mine) {
@@ -62,18 +64,21 @@
         node.keep = only
           ? node.moves.filter((r) => only.includes(r.uci))
           : node.moves.filter((r) => r.share >= S.replyShare && r.n >= S.replyMinGames && prob * r.share >= S.minLineShare);
-        for (const r of node.keep) queue.push([path + ',' + r.uci, only ? prob : prob * r.share]);
+        for (const r of node.keep) queue.push([path ? path + ',' + r.uci : r.uci, only ? prob : prob * r.share]);
       }
     }
   } catch (e) {
     C.errors.push(String(e));
   }
-  localStorage.setItem(cacheKey, JSON.stringify(C.nodes));
+  save();
   if (C.errors.length) { console.error('crawl stopped:', C.errors, '- run it again to resume from the cache'); return; }
   // Only the reached nodes go in the file.
   const nodes = {};
   for (const p of Object.keys(C.prob)) if (C.nodes[p]) nodes[p] = C.nodes[p];
-  const blob = new Blob([JSON.stringify({ name: S.name, settings: S, nodes, prob: C.prob })], { type: 'application/json' });
+  const json = JSON.stringify({ name: S.name, settings: S, nodes, prob: C.prob });
+  window.__crawlResult = json;
+  if (window.openingBuilderNoDownload) { console.log('done; result in window.__crawlResult'); return; }
+  const blob = new Blob([json], { type: 'application/json' });
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'crawl.json' });
   document.body.append(a); a.click(); a.remove();
   console.log(`done: ${Object.keys(C.prob).length} positions, ${C.requests} requests. Downloaded crawl.json.`);

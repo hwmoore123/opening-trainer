@@ -13,12 +13,19 @@ npm test           # unit tests
 npm run build      # static build in dist/ (any static host works)
 ```
 
-On first run the openings in [`data/`](data/) are imported automatically. Today that
-is the **Alien Gambit** (White vs the Caro-Kann: 1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nf6
-5.Ng5 h6 6.Nxf7) in a repertoire called "White", covering Black's replies through
-White's 10th move. Black's replies come from the Lichess opening explorer (at least
-2.5% of games and 200 games at that position); see the comment at the top of
-`data/alien-gambit.pgn` for sources and method.
+On first run the openings in [`data/`](data/) are imported automatically:
+
+- **Alien Gambit** (White, against the Caro-Kann: 1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nf6
+  5.Ng5 h6 6.Nxf7), through White's 10th move.
+- **Caro-Kann** (Black, 1.e4 c6), through Black's 10th move: the Classical with 4...Bf5,
+  3...Bf5 against the Advance, and White's other second moves.
+- **Slav** (Black, 1.d4 d5 2.c4 c6), through Black's 10th move, plus White's non-2.c4
+  tries after 1.d4 d5 (2.Bf4 London, 2.Nf3, 2.e3, ...).
+
+The opponent's moves come from the Lichess opening explorer (at least 2.5% of games
+and 200 games at that position). The comment at the top of each file in `data/`
+describes its sources and method. On Black repertoires the board is flipped and
+White's moves are played for you.
 
 When a bundled PGN changes, an existing browser database picks up the new moves
 on the next load, and cards you have already studied keep their schedule.
@@ -63,6 +70,7 @@ Openings are data, not code. Two ways:
    ```
    [Color "black"]               ; the side you play: "white" or "black" (required)
    [Repertoire "Black"]          ; repertoire to add it to; created if missing
+   [RenamedFrom "Old name"]      ; optional: rename that repertoire in place, keeping progress
    ```
 
    A file is imported again whenever its content changes. Imports only add moves,
@@ -85,7 +93,8 @@ way `data/alien-gambit.pgn` was built. Each opening has a folder in
 `tools/opening-builder/openings/<name>/`:
 
 - `config.json`: output file, your color, how deep to go (`throughMove`), your
-  fixed main line, opponent moves to restrict, explorer filters and thresholds
+  fixed main line, `choices` (moves of yours pinned at given positions, each with
+  a `why`), opponent moves to restrict, explorer filters and thresholds
 - `header.txt`: the comment block at the top of the PGN. `{{LINES}}`,
   `{{POSITIONS}}`, `{{TREE_LINES}}`, `{{TREE_MOVES}}`, `{{OVERRIDES}}` and
   `{{NOEVAL}}` are filled in.
@@ -121,7 +130,7 @@ How moves are chosen:
   while its probability (the product of the reply shares) stays at or above
   `minLineShare`.
 - **Your move, in this order of priority:**
-  1. the `fixed` line;
+  1. the `fixed` line and `choices`;
   2. moves already in the PGN;
   3. engine overrides;
   4. otherwise the best-scoring move among those with at least `candShare` of

@@ -18,7 +18,8 @@
   },
   "pgnHeaders": {
     "Event": "Alien Gambit",
-    "Repertoire": "White",
+    "Repertoire": "Alien Gambit",
+    "RenamedFrom": "White",
     "Color": "white",
     "Opening": "Caro-Kann Defense: Alien Gambit",
     "ECO": "B15"

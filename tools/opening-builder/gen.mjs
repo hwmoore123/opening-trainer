@@ -24,8 +24,8 @@ const Side = mine === 'w' ? 'White' : 'Black';
 // Strip the generated statistics (current and v1 formats) from a comment; the rest is the author's.
 const splitComment = (text) => ({
   author: text
-    .replace(/^\d+% of [\d.]+[KM]? games\.?\s*/, '')
-    .replace(/\.?\s*Lichess: (White|Black) scores \d+% in [\d.]+[KM]? games/, '')
+    .replace(/^\d+% of [\d.]+[KMB]? games\.?\s*/, '')
+    .replace(/\.?\s*Lichess: (White|Black) scores \d+% in [\d.]+[KMB]? games/, '')
     .replace(/\.?\s*engine (-?#|[+-]\d+\.\d)/, '')
     .replace(/^\d+%\.?\s*/, '')
     .replace(/^Lichess top:?\s*/, '')
@@ -58,7 +58,7 @@ if (existsSync(oldFile)) {
   }
 }
 
-const fmtN = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : String(n));
+const fmtN = (n) => (n >= 1e9 ? (n / 1e9).toFixed(1) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : String(n));
 const fmtEval = (cp) => (Math.abs(cp) >= 9000 ? (cp > 0 ? '#' : '-#') : (cp >= 0 ? '+' : '') + (cp / 100).toFixed(1));
 const sameMove = (fen, a, b) => {
   const c1 = new Chess(fen), c2 = new Chess(fen);
@@ -90,7 +90,7 @@ const canon = {};
       for (const r of node.keep ?? []) {
         const c = new Chess(fen);
         play(c, r.uci);
-        walk(path + ',' + r.uci, c.fen(), ply + 1);
+        walk(extend(path, r.uci), c.fen(), ply + 1);
       }
     }
   };
@@ -132,7 +132,7 @@ function build(path, key, fen, ply) {
   for (const r of [...(node.keep ?? [])].sort((a, b) => b.n - a.n)) {
     const c = new Chess(fen);
     const m = play(c, r.uci);
-    const p = path + ',' + r.uci;
+    const p = extend(path, r.uci);
     const k = extend(key, uciOf(m));
     const parts = [`${Math.round(r.share * 100)}% of ${fmtN(r.n)} games`];
     if (oldComments[k]?.author) parts.push(oldComments[k].author);

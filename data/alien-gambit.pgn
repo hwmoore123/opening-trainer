@@ -32,7 +32,8 @@
 ;                         [T] prints 9...Nb3 in the 7...Nbd7 trap; a knight on d7 can only mean 9...Nb6.
 
 [Event "Alien Gambit"]
-[Repertoire "White"]
+[Repertoire "Alien Gambit"]
+[RenamedFrom "White"]
 [Color "white"]
 [Opening "Caro-Kann Defense: Alien Gambit"]
 [ECO "B15"]

@@ -9,6 +9,9 @@ import { getSetting, setSetting } from './session';
  *   [Color "white"|"black"]      which side I play (required)
  *   [Repertoire "White"]         repertoire name; created if missing
  *                                (default: "White repertoire" / "Black repertoire")
+ *   [RenamedFrom "Old name"]     optional: if no repertoire has the new name yet, the one with
+ *                                this name and color is renamed in place (same id, so all
+ *                                cards and review history stay attached)
  * Opening content lives only in those PGN files, never in code.
  */
 const files = import.meta.glob('../../data/*.pgn', { query: '?raw', import: 'default', eager: true }) as Record<
@@ -27,7 +30,15 @@ export async function seedFromPgn(db: TrainerDB, name: string, text: string): Pr
   const color = (headers.Color ?? '').toLowerCase() as Color;
   if (color !== 'white' && color !== 'black') throw new Error(`${name}: needs a [Color "white"|"black"] header`);
   const repName = headers.Repertoire ?? (color === 'white' ? 'White repertoire' : 'Black repertoire');
-  const existing = await db.repertoires.filter((r) => r.name === repName && r.color === color).first();
+  const find = (n: string) => db.repertoires.filter((r) => r.name === n && r.color === color).first();
+  let existing = await find(repName);
+  if (!existing && headers.RenamedFrom) {
+    existing = await find(headers.RenamedFrom);
+    if (existing) {
+      await db.repertoires.update(existing.id!, { name: repName });
+      existing = { ...existing, name: repName };
+    }
+  }
   const id = existing?.id ?? (await createRepertoire(db, repName, color, headers.FEN));
   const result = await importPgn(db, id, text);
   return { file: name, repertoire: repName, result };

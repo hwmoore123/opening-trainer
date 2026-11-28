@@ -29,6 +29,14 @@ const fixed = {};
     if ((i % 2 === 0) === (mine === 'w')) fixed[ucis.slice(0, i).join(',')] = u;
   });
 }
+// choices: pinned moves of yours at specific positions ({ after: SAN line, play: SAN, why: note }).
+for (const ch of config.choices ?? []) {
+  const c = new Chess();
+  const path = sanPath(ch.after);
+  for (const s of ch.after.trim().split(/\s+/).filter(Boolean)) c.move(s);
+  if ((c.turn() === 'w') !== (mine === 'w')) throw new Error(`choice after "${ch.after}": it is not your move`);
+  fixed[path.join(',')] = toUci(c.move(ch.play));
+}
 // onlyReplies: restrict the opponent at given positions (e.g. only 1...c6 for a Caro-Kann gambit).
 const onlyReplies = {};
 for (const [line, replies] of Object.entries(config.onlyReplies ?? {})) {

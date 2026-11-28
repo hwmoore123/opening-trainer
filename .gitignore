@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# opening-builder: generated console script (rebuild with npm run opening:prepare)
+tools/opening-builder/openings/*/console.js

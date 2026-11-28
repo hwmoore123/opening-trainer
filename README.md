@@ -76,6 +76,59 @@ PGN rules that matter:
   variations in the order written.
 - `npm test` checks every file in `data/` for illegal moves and conflicts.
 
+### Build an opening from the Lichess explorer
+
+`tools/opening-builder/` builds a bundled PGN from Lichess game statistics, the
+way `data/alien-gambit.pgn` was built. Each opening has a folder in
+`tools/opening-builder/openings/<name>/`:
+
+- `config.json`: output file, your color, how deep to go (`throughMove`), your
+  fixed main line, opponent moves to restrict, explorer filters and thresholds
+- `header.txt`: the comment block at the top of the PGN. `{{LINES}}`,
+  `{{POSITIONS}}`, `{{TREE_LINES}}`, `{{TREE_MOVES}}`, `{{OVERRIDES}}` and
+  `{{NOEVAL}}` are filled in.
+- generated and committed: `crawl.json` (explorer data), `evals.json`,
+  `cloud-cache.json`, `check-report.json`, `overrides.json`
+
+To start a new opening, copy `openings/alien-gambit/` and edit `config.json` and
+`header.txt`. Delete the copied `crawl.json`, `evals.json`, `check-report.json`
+and `overrides.json`; `cloud-cache.json` can stay, since it's only a cache.
+
+Steps (Node 22.18+):
+
+1. `npm run opening:prepare <name>` writes `openings/<name>/console.js`. It holds
+   the settings and pins every move of yours already in the output PGN, so
+   existing review progress stays valid.
+2. Sign in at lichess.org (the explorer only answers signed-in requests). Open the
+   browser's devtools console on that tab, paste `console.js` and press Enter.
+   Lichess rate-limits the explorer, so a few hundred positions take 30 to 40
+   minutes. Responses are cached in that tab's localStorage, so you can run it
+   again to resume. When it finishes it downloads `crawl.json`; move that file
+   into the opening's folder.
+3. `npm run opening:check <name>` compares your moves with Lichess cloud evals
+   (no sign-in needed). If it adds overrides, go back to step 1; cached
+   positions aren't fetched again.
+4. `npm run opening:gen <name>` writes the PGN. Comments from the previous version
+   are kept, and the statistics in them are refreshed.
+5. `npm test`, which includes the check that existing databases upgrade cleanly.
+
+How moves are chosen:
+
+- **Opponent replies:** every reply with at least `replyShare` of the games at
+  that position and at least `replyMinGames` games. A line is only followed
+  while its probability (the product of the reply shares) stays at or above
+  `minLineShare`.
+- **Your move, in this order of priority:**
+  1. the `fixed` line;
+  2. moves already in the PGN;
+  3. engine overrides;
+  4. otherwise the best-scoring move among those with at least `candShare` of
+     the games and at least `candMinGames` games.
+
+  The check step replaces a score-picked move that is more than `maxEvalLoss`
+  centipawns worse than the engine's best.
+- **Transpositions:** they share one move of yours.
+
 ## Code map
 
 - `src/lib/fen.ts` — FEN normalization, move helpers
@@ -86,5 +139,6 @@ PGN rules that matter:
 - `src/lib/session.ts` — learn/review planning, daily cap, review logging
 - `src/lib/seed.ts` — imports `data/*.pgn` on first run
 - `src/components/` — board (chessground), trainer, editor
+- `tools/opening-builder/` — Lichess explorer crawl → checked, generated PGN in `data/`
 
 chessground is GPL-3.0: fine for personal use; it matters only if you distribute the app.

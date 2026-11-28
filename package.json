@@ -8,7 +8,10 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "opening:prepare": "node tools/opening-builder/prepare.mjs",
+    "opening:check": "node tools/opening-builder/check.mjs",
+    "opening:gen": "node tools/opening-builder/gen.mjs"
   },
   "dependencies": {
     "chess.js": "^1.4.0",

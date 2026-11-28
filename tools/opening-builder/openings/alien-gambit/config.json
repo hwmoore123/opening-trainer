@@ -1,0 +1,26 @@
+{
+  "output": "data/alien-gambit.pgn",
+  "color": "white",
+  "throughMove": 10,
+  "fixed": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5 h6 Nxf7",
+  "onlyReplies": { "e4": ["c6"] },
+  "explorer": {
+    "speeds": "bullet,blitz,rapid,classical,correspondence",
+    "ratings": "1000,1200,1400,1600,1800,2000,2200,2500"
+  },
+  "thresholds": {
+    "replyShare": 0.025,
+    "replyMinGames": 200,
+    "minLineShare": 0.003,
+    "candShare": 0.1,
+    "candMinGames": 100,
+    "maxEvalLoss": 100
+  },
+  "pgnHeaders": {
+    "Event": "Alien Gambit",
+    "Repertoire": "White",
+    "Color": "white",
+    "Opening": "Caro-Kann Defense: Alien Gambit",
+    "ECO": "B15"
+  }
+}

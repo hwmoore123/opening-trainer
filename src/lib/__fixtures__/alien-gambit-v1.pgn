@@ -1,0 +1,107 @@
+; Alien Gambit (Caro-Kann Defense, B15) — White repertoire.
+; 1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nf6 5.Ng5 h6 6.Nxf7, popularised by CM Volen Dyulgerov (Witty_Alien).
+; Engines consider 6.Nxf7 unsound; it is a blitz/bullet weapon.
+;
+; HOW THIS FILE WAS BUILT
+; - Opponent replies and their shares (the "NN%" in comments) come from the Lichess opening explorer,
+;   Lichess database, default speed/rating filters, read 2026-11-27 on the lichess.org analysis board.
+; - Every opponent reply played in at least ~5% of games at that position is included; rarer replies are cut.
+;   Variations are ordered by popularity, so the app teaches the most common reply first.
+; - White's moves come from the sources below where they give one. Where no source covers a position,
+;   White's move is the most-played White move in the same Lichess database, marked { Lichess top }.
+; - Cut at the boundary: 8...Ke8 9.Nxg4 Qa5+ (5%), no White answer sourced.
+;
+; Sources (opened 2026-11-27):
+;  [L]  Lichess opening explorer (Lichess database) — https://lichess.org/analysis
+;  [W]  Wikipedia, List of chess gambits — "Alien Gambit – B15 – 1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nf6 5.Ng5 h6 6.Nxf7"
+;       https://en.wikipedia.org/wiki/List_of_chess_gambits
+;  [CG] Chess Guy (C. Zwynenburg), "How to CRUSH with the ALIEN GAMBIT!" — 7...e6 8.Bd3 plan, 7...Bg4/Bf5 8.Ne5+, 3...Nf6 4.e5, 4...Bf5 5.Ng5
+;       https://chessguy123.substack.com/p/how-to-crush-with-the-alien-gambit
+;  [T]  TANNAde, "The Alien Gambit: Top Five Traps" — 7...Bg4, 7...Bf5, 7...Nbd7 trap lines
+;       https://www.chess.com/blog/TANNAde/the-alien-gambit-top-five-traps
+;  [V]  vitualis, "Caro-Kann: Alien Gambit | Target the weak f7-square!" — 5.Ng5!? 6.Nxf7!? and the Bd3/Bg6 pattern
+;       https://www.chess.com/blog/vitualis/caro-kann-alien-gambit-target-the-weak-f7-square-quick-wins-96
+;  [M]  Chess.com openings, "Caro-Kann Defense: Classical, Martian Gambit" — 4...Bf5 5.Ng5 Bg6 6.N1f3 h6 7.Ne6
+;       https://www.chess.com/openings/Caro-Kann-Defense-Classical-Martian-Gambit
+;
+; Corrections to sources: [T] prints 10.Qe3+ in the 7...Bg4 trap (illegal from d1); 10.Qd3+ gives the stated mate.
+;                         [T] prints 9...Nb3 in the 7...Nbd7 trap; a knight on d7 can only mean 9...Nb6.
+; Transpositions: 4...Bf5 5.Ng5 Nf6 and 4...Nf6 5.Ng5 Bf5 are the same position; the app merges them.
+
+[Event "Alien Gambit"]
+[Repertoire "White"]
+[Color "white"]
+[Opening "Caro-Kann Defense: Alien Gambit"]
+[ECO "B15"]
+[Result "*"]
+
+1. e4 c6 2. d4 d5 { 91% } 3. Nc3
+3... dxe4 { 76% }
+  ( 3... Nf6 { 8%. Black declines to take on e4 and attacks it. [CG] } 4. e5 { Gain space and kick the knight. [CG] }
+    4... Nfd7 { 46% } ( 4... Ne4 { 30% } 5. Nxe4 { Lichess top } ) ( 4... Ng8 { 19% } 5. f4 { Lichess top } )
+    5. f4 { Lichess top } )
+  ( 3... e6 { 8% } 4. e5 { Lichess top } )
+4. Nxe4
+4... Nf6 { 44% }
+  ( 4... Bf5 { 41%. The usual Classical move, which avoids the gambit. [CG] }
+    5. Ng5 { Martian Gambit idea: the knight still eyes f7 and e6. [M][CG] }
+    5... Bg6 { 32% }
+      ( 5... h6 { 25% } 6. Nxf7 { Lichess top: the same sacrifice on f7. } )
+      ( 5... e6 { 23% } 6. N1f3 { Lichess top } )
+      ( 5... Nf6 { 13%. Transposes to 4...Nf6 5.Ng5 Bf5. } 6. N1f3 { Lichess top } )
+    6. N1f3 { [M] }
+    6... h6 { 44% }
+      ( 6... e6 { 22% } 7. Ne5 { Lichess top } )
+      ( 6... Nf6 { 17% } 7. Ne5 { Lichess top } )
+      ( 6... Nd7 { 14% } 7. Bc4 { Lichess top } )
+    7. Ne6 { The Martian Gambit: the knight cannot be taken without opening the e-file and the a2-g8 diagonal. [M] }
+    7... fxe6 { 90% } 8. Ne5 { Lichess top } )
+  ( 4... Nd7 { 10% } 5. Nf3 { Lichess top } )
+5. Ng5 { The Alien Gambit move. Normal is 5.Nxf6+; here the knight eyes f7. [V] }
+5... h6 { 50%. The natural kick. [W] }
+  ( 5... Bf5 { 21% } 6. N1f3 { Lichess top } )
+  ( 5... e6 { 11% } 6. N1f3 { Lichess top } )
+  ( 5... Bg4 { 6% } 6. N1f3 { Lichess top } )
+6. Nxf7 { The sacrifice: White gives a piece to drag the king out. [W][V] }
+6... Kxf7 { 100% } 7. Nf3 { Develop, then Ne5+, Bc4+ or Bd3 with attacks on the light squares. [CG] }
+7... e6 { 20% }
+  ( 7... Bg4 { 17%. Pins the knight. } 8. Ne5+ { Fork-check: the bishop on g4 hangs once the king moves. [CG][T] }
+    8... Kg8 { 64% }
+      ( 8... Ke8 { 34% } 9. Nxg4 { Take the bishop: material is back near level. [CG] }
+        9... Nxg4 { 68% } ( 9... Nbd7 { 15% } 10. Bc4 { Lichess top } )
+        10. Qxg4 { Lichess top } )
+    9. Bc4+ { [T] }
+    9... e6 { 45% }
+      ( 9... Kh7 { 40% } 10. Qd3+ { Light-square battery against h7. [T] }
+        10... g6 { 82% } ( 10... Bf5 { 12% } 11. Qxf5+ { Lichess top } ) ( 10... Ne4 { 7% } 11. Qxe4+ { Lichess top } )
+        11. Qxg6# { [T] } )
+      ( 9... Nd5 { 14% } 10. Qxg4 { Lichess top } )
+    10. Nxg4 { Lichess top: the pin is gone, collect the bishop. } )
+  ( 7... Nbd7 { 17% } 8. Bc4+ { [T] }
+    8... e6 { 78% }
+      ( 8... Ke8 { 12% } 9. O-O { [T] }
+        9... Nb6 { 48% } ( 9... b5 { 28% } 10. Bb3 { Lichess top } )
+        10. Bd3 Bg4 11. Ne5 { Ignores the pin: Bxd1 allows Bg6#. [T] } )
+      ( 8... Nd5 { 9% } 9. O-O { Lichess top } )
+    9. O-O { Lichess top } )
+  ( 7... c5 { 16%. Strikes back in the centre. [CG] } 8. Bc4+ { Lichess top } )
+  ( 7... Bf5 { 8% } 8. Ne5+ { Same check; now aim g4 to hit the bishop. [CG][T] }
+    8... Kg8 { 65% }
+      ( 8... Ke8 { 33% } 9. Bc4 { Lichess top } )
+    9. Bc4+ { [T] }
+    9... e6 { 63% }
+      ( 9... Nd5 { 19% } 10. Qf3 { Lichess top } )
+      ( 9... Kh7 { 18% } 10. g4 Be4 11. g5 { Threatens g6#, and Bxh1 allows it. [T] } Bxh1 12. g6# { [T] } )
+    10. g4 { Hitting the bishop. [T][CG] } Be4 11. Bxe6+ { Regains a pawn with check. [T] } Kh7 )
+  ( 7... Be6 { 6% } 8. Bd3 { Lichess top } )
+  ( 7... Kg8 { 5% } 8. Bc4+ { Lichess top } )
+8. Bd3 { Recommended by [CG]: Bd3, O-O, Re1 and Ne5+ to hunt the king. }
+8... Bd6 { 55% }
+  ( 8... Nbd7 { 11% } 9. O-O { Lichess top } )
+  ( 8... c5 { 11% } 9. c3 { Lichess top } )
+  ( 8... Be7 { 10% } 9. Ne5+ { Lichess top } )
+9. O-O { [CG] }
+9... Rf8 { 52% }
+  ( 9... Re8 { 26% } 10. Re1 { Lichess top } )
+  ( 9... Nbd7 { 13% } 10. Re1 { [CG] } )
+10. Re1 { Next Ne5+ with Qh5/Qf3 ideas against the exposed king. [CG] } *

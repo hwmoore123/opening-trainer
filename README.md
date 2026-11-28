@@ -15,9 +15,13 @@ npm run build      # static build in dist/ (any static host works)
 
 On first run the openings in [`data/`](data/) are imported automatically. Today that
 is the **Alien Gambit** (White vs the Caro-Kann: 1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nf6
-5.Ng5 h6 6.Nxf7) in a repertoire called "White". Its opponent replies come from the
-Lichess opening explorer, cut below ~5% of games; see the comment at the top of
+5.Ng5 h6 6.Nxf7) in a repertoire called "White", covering Black's replies through
+White's 10th move. Black's replies come from the Lichess opening explorer (at least
+2.5% of games and 200 games at that position); see the comment at the top of
 `data/alien-gambit.pgn` for sources and method.
+
+When a bundled PGN changes, an existing browser database picks up the new moves
+on the next load, and cards you have already studied keep their schedule.
 
 ## Using it
 

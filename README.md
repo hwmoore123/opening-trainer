@@ -26,8 +26,8 @@ on the next load, and cards you have already studied keep their schedule.
 ## Using it
 
 - **Learn** — the app picks the next line with unlearned moves, shows it once
-  (arrows + comments, ←/→ to step), then you play it back. New cards per day are
-  capped (default 10, change it under Settings).
+  (arrows + comments, ←/→ to step), then you play it back. There is no daily
+  limit: keep learning until every line is learned.
 - **Review** — due cards are grouped by line. The app auto-plays the line from the
   start and stops at each due move. Grading is automatic:
 
@@ -136,7 +136,7 @@ How moves are chosen:
 - `src/lib/db.ts` — Dexie schema: repertoires, positions, moves, cards, reviewLog
 - `src/lib/repertoire.ts` — add/delete/comment moves, PGN import/export, line enumeration
 - `src/lib/scheduling.ts` — grading rules and ts-fsrs wrapper
-- `src/lib/session.ts` — learn/review planning, daily cap, review logging
+- `src/lib/session.ts` — learn/review planning, review logging
 - `src/lib/seed.ts` — imports `data/*.pgn` on first run
 - `src/components/` — board (chessground), trainer, editor
 - `tools/opening-builder/` — Lichess explorer crawl → checked, generated PGN in `data/`

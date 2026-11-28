@@ -4,9 +4,7 @@ import { seedBundledOpenings } from './lib/seed';
 import {
   countDue,
   countNew,
-  DEFAULT_NEW_PER_DAY,
   getSetting,
-  newCardsRemainingToday,
   planLearnLine,
   planReview,
   setSetting,
@@ -70,7 +68,7 @@ export default function App() {
 }
 
 function LearnSession({ rep, onExit }: { rep: Repertoire; onExit: () => void }) {
-  const next = useCallback(async () => planLearnLine(db, rep, await newCardsRemainingToday(db)), [rep]);
+  const next = useCallback(async () => planLearnLine(db, rep, Infinity), [rep]);
   return <Trainer mode="learn" nextLine={next} onExit={onExit} />;
 }
 
@@ -88,8 +86,6 @@ function ReviewSession({ reps, onExit }: { reps: Repertoire[]; onExit: () => voi
 
 function Home({ setView }: { setView: (v: View) => void }) {
   const [stats, setStats] = useState<RepStats[]>([]);
-  const [remaining, setRemaining] = useState(0);
-  const [newPerDay, setNewPerDay] = useState(DEFAULT_NEW_PER_DAY);
   const [easyMs, setEasyMs] = useState(3000);
   const [name, setName] = useState('');
   const [color, setColor] = useState<Color>('white');
@@ -108,8 +104,6 @@ function Home({ setView }: { setView: (v: View) => void }) {
         })),
       ),
     );
-    setRemaining(await newCardsRemainingToday(db));
-    setNewPerDay(await getSetting(db, 'newPerDay', DEFAULT_NEW_PER_DAY));
     setEasyMs(await getSetting(db, 'easyMs', 3000));
   }, []);
 
@@ -120,6 +114,7 @@ function Home({ setView }: { setView: (v: View) => void }) {
   }, [load]);
 
   const totalDue = stats.reduce((n, s) => n + s.due, 0);
+  const totalNew = stats.reduce((n, s) => n + s.fresh, 0);
 
   const create = async () => {
     if (!name.trim()) return;
@@ -169,7 +164,7 @@ function Home({ setView }: { setView: (v: View) => void }) {
       <section className="hero">
         <div>
           <h2>{totalDue} due</h2>
-          <p className="muted">{remaining} of {newPerDay} new cards left today</p>
+          <p className="muted">{totalNew} new cards to learn</p>
         </div>
         <button
           className="primary big"
@@ -196,7 +191,7 @@ function Home({ setView }: { setView: (v: View) => void }) {
                 <td>{s.fresh}</td>
                 <td>{s.due}</td>
                 <td className="actions">
-                  <button disabled={s.fresh === 0 || remaining === 0} onClick={() => setView({ kind: 'learn', rep: s.rep })}>Learn</button>
+                  <button disabled={s.fresh === 0} onClick={() => setView({ kind: 'learn', rep: s.rep })}>Learn</button>
                   <button disabled={s.due === 0} onClick={() => setView({ kind: 'review', reps: [s.rep] })}>Review</button>
                   <button onClick={() => setView({ kind: 'edit', rep: s.rep })}>Edit</button>
                   <label className="button">
@@ -223,8 +218,6 @@ function Home({ setView }: { setView: (v: View) => void }) {
       <section>
         <h2>Settings & backup</h2>
         <div className="row">
-          <label>New cards per day <input type="number" min={0} max={100} value={newPerDay}
-            onChange={async (e) => { await setSetting(db, 'newPerDay', Number(e.target.value)); load(); }} /></label>
           <label>"Easy" if faster than (s) <input type="number" min={0.5} step={0.5} value={easyMs / 1000}
             onChange={async (e) => { await setSetting(db, 'easyMs', Number(e.target.value) * 1000); load(); }} /></label>
         </div>

@@ -202,7 +202,7 @@ export function Trainer({ mode, nextLine, onExit }: Props) {
             <h2>{mode === 'learn' ? 'Nothing more to learn right now' : 'Review complete'}</h2>
             <p>
               {stats.graded} moves graded ({stats.again} missed) across {stats.lines} lines.
-              {mode === 'learn' && ' Either the daily new-card limit is reached or every line is learned.'}
+              {mode === 'learn' && ' Every line is learned.'}
             </p>
             <button onClick={onExit}>Back to home</button>
           </>

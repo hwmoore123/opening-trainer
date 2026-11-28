@@ -19,7 +19,7 @@
 ;     popular move (11 replacements). 3 positions had no cloud evaluation and are unchecked.
 ;     These comments read "Lichess: White scores NN% in N games" and give the engine eval (White's view).
 ; - Lines stop after White's 10th move, or earlier under the 0.3% rule or when no White move has 100+ games.
-; - Result: 89 lines, 213 White moves to learn.
+; - Result: 82 lines and 177 positions where you play a move (89 lines / 213 moves before transpositions merge).
 ;
 ; Sources:
 ;  [L]  Lichess opening explorer (Lichess database) and cloud evaluations — https://lichess.org/analysis

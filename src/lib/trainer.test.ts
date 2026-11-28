@@ -13,7 +13,7 @@ import {
   MoveConflictError,
 } from './repertoire';
 import { applyGrade, gradeAttempt, newCardState, Rating, State } from './scheduling';
-import { planLearnLine, planReview, recordAttempt } from './session';
+import { planLearnLine, planRandomLine, planReview, recordAttempt } from './session';
 import { exportDatabase, importDatabase } from './backup';
 import type { Card } from './db';
 
@@ -278,5 +278,36 @@ describe('JSON backup', () => {
     expect(await other.moves.count()).toBe(await db.moves.count());
     expect(await other.cards.count()).toBe(11);
     await expect(importDatabase(other, { nope: 1 })).rejects.toThrow();
+  });
+});
+
+describe('random practice', () => {
+  it('serves only fully learned lines, quizzes every move of mine and grades none', async () => {
+    const rep = await createRepertoire(db, 'W', 'white');
+    await importPgn(db, rep, SAMPLE);
+    const r = (await db.repertoires.get(rep))!;
+    expect(await planRandomLine(db, r)).toBeNull(); // nothing learned yet
+
+    const lines = enumerateLines(r.rootFen, await db.moves.where({ repertoireId: rep }).toArray());
+    const first = lines[0];
+    const now = new Date('2026-01-01T10:00:00Z');
+    for (const m of first.filter((m) => m.isMine)) {
+      const c = (await db.cards.get([rep, m.fromFen]))!;
+      await db.cards.put(applyGrade(c, Rating.Good, now));
+    }
+    const before = await db.cards.toArray();
+    const line = (await planRandomLine(db, r))!;
+    expect(line.moves.map((m) => m.san)).toEqual(first.map((m) => m.san));
+    expect(line.quiz.size).toBe(first.filter((m) => m.isMine).length);
+    expect(line.graded.size).toBe(0);
+    expect(await db.cards.toArray()).toEqual(before);
+
+    // Learn everything: with a choice, the previous line is never repeated.
+    for (const c of await db.cards.toArray()) await db.cards.put(applyGrade(c, Rating.Good, now));
+    const avoid = first[first.length - 1].toFen;
+    for (const x of [0, 0.5, 0.999]) {
+      const l = (await planRandomLine(db, r, avoid, () => x))!;
+      expect(l.moves[l.moves.length - 1].toFen).not.toBe(avoid);
+    }
   });
 });

@@ -69,6 +69,35 @@ export async function planLearnLine(
   return null;
 }
 
+/**
+ * Practice mode: a random line in which every one of my moves has already been
+ * learned. All my moves are quizzed and none are graded, so practice never
+ * changes the review schedule. `avoid` is the previous line's last FEN, so the
+ * same line is not served twice in a row when there is a choice.
+ */
+export async function planRandomLine(
+  db: TrainerDB,
+  rep: Repertoire,
+  avoid?: string,
+  rand: () => number = Math.random,
+): Promise<PlannedLine | null> {
+  const cards = await db.cards.where({ repertoireId: rep.id! }).toArray();
+  const learned = new Set(cards.filter((c) => c.state !== State.New).map((c) => c.fromFen));
+  const ready = (await loadLines(db, rep)).filter((line) => {
+    const mine = line.filter((m) => m.isMine);
+    return mine.length > 0 && mine.every((m) => learned.has(m.fromFen));
+  });
+  if (ready.length === 0) return null;
+  const pool = ready.length > 1 ? ready.filter((l) => l[l.length - 1].toFen !== avoid) : ready;
+  const line = pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))];
+  return {
+    repertoire: rep,
+    moves: line,
+    quiz: new Set(line.filter((m) => m.isMine).map((m) => m.fromFen)),
+    graded: new Set(),
+  };
+}
+
 export async function countNew(db: TrainerDB, repertoireId: number): Promise<number> {
   return db.cards.where({ repertoireId }).filter((c) => c.state === State.New).count();
 }

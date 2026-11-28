@@ -28,6 +28,8 @@ on the next load, and cards you have already studied keep their schedule.
 - **Learn** — the app picks the next line with unlearned moves, shows it once
   (arrows + comments, ←/→ to step), then you play it back. There is no daily
   limit: keep learning until every line is learned.
+- **Random** — quizzes a random line whose moves you have all learned, over and
+  over, for practice. It never changes your review schedule.
 - **Review** — due cards are grouped by line. The app auto-plays the line from the
   start and stops at each due move. Grading is automatic:
 

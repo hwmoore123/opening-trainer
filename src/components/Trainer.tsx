@@ -7,7 +7,7 @@ import { DEFAULT_EASY_MS, gradeName, Rating } from '../lib/scheduling';
 import { getSetting } from '../lib/session';
 
 interface Props {
-  mode: 'learn' | 'review';
+  mode: 'learn' | 'review' | 'random';
   /** Supplies the next line to play; null when the session has nothing left. */
   nextLine: () => Promise<PlannedLine | null>;
   onExit: () => void;
@@ -143,7 +143,7 @@ export function Trainer({ mode, nextLine, onExit }: Props) {
           current.fromFen,
           { misses: attempt.current.misses, usedHint: attempt.current.usedHint, timeMs },
           sessionId,
-          mode,
+          mode === 'random' ? 'review' : mode, // random never grades; keeps the type narrow
           easyMs,
         );
         if (res) {
@@ -159,6 +159,9 @@ export function Trainer({ mode, nextLine, onExit }: Props) {
           }
         }
       } else {
+        if (mode === 'random' && (attempt.current.misses > 0 || attempt.current.usedHint)) {
+          setStats((s) => ({ ...s, again: s.again + 1 }));
+        }
         setFeedback({ kind: 'ok', text: `${current.san} ✓` });
       }
       setPly((p) => p + 1);
@@ -170,7 +173,7 @@ export function Trainer({ mode, nextLine, onExit }: Props) {
     if (!awaitingUser || !current) return;
     attempt.current.usedHint = true;
     setArrows([{ uci: current.uci, brush: 'blue' }]);
-    setFeedback({ kind: 'info', text: 'Hint shown — this card will be graded Again.' });
+    setFeedback({ kind: 'info', text: mode === 'random' ? 'Hint shown.' : 'Hint shown — this card will be graded Again.' });
   };
 
   // ------------------------------------------------------------ watch phase
@@ -199,9 +202,13 @@ export function Trainer({ mode, nextLine, onExit }: Props) {
           <p>Loading…</p>
         ) : (
           <>
-            <h2>{mode === 'learn' ? 'Nothing more to learn right now' : 'Review complete'}</h2>
+            <h2>
+              {mode === 'learn' ? 'Nothing more to learn right now' : mode === 'random' ? 'No learned lines yet' : 'Review complete'}
+            </h2>
             <p>
-              {stats.graded} moves graded ({stats.again} missed) across {stats.lines} lines.
+              {mode === 'random'
+                ? 'Random practice uses lines whose moves you have all learned. Use Learn first.'
+                : `${stats.graded} moves graded (${stats.again} missed) across ${stats.lines} lines.`}
               {mode === 'learn' && ' Every line is learned.'}
             </p>
             <button onClick={onExit}>Back to home</button>
@@ -227,11 +234,13 @@ export function Trainer({ mode, nextLine, onExit }: Props) {
       />
       <div className="side">
         <div className="side-head">
-          <h2>{mode === 'learn' ? 'Learn' : 'Review'} · {rep?.name}</h2>
+          <h2>{mode === 'learn' ? 'Learn' : mode === 'random' ? 'Random line' : 'Review'} · {rep?.name}</h2>
           <button className="ghost" onClick={onExit}>End session</button>
         </div>
         <p className="muted">
-          {stats.graded} graded · {stats.again} missed · {stats.lines} lines
+          {mode === 'random'
+            ? `${stats.lines} lines · ${stats.again} moves missed · practice only, schedule unchanged`
+            : `${stats.graded} graded · ${stats.again} missed · ${stats.lines} lines`}
           {retries.current.length > 0 && ` · ${retries.current.length} to retry`}
         </p>
         <MoveList moves={moves} ply={ply} quiz={line?.quiz} hideFuture={phase !== 'watch'} />
@@ -264,7 +273,7 @@ export function Trainer({ mode, nextLine, onExit }: Props) {
             {feedback && <p className={`feedback ${feedback.kind}`}>{feedback.text}</p>}
             {lastPlayed?.comment && lastPlayed.isMine && <p className="comment">{lastPlayed.san}: {lastPlayed.comment}</p>}
             {awaitingUser && (
-              <button onClick={hint} className="ghost">Hint (grades Again)</button>
+              <button onClick={hint} className="ghost">{mode === 'random' ? 'Hint' : 'Hint (grades Again)'}</button>
             )}
           </div>
         )}

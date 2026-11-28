@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { db, type Color, type Repertoire } from './lib/db';
 import { seedBundledOpenings } from './lib/seed';
 import {
@@ -6,6 +6,7 @@ import {
   countNew,
   getSetting,
   planLearnLine,
+  planRandomLine,
   planReview,
   setSetting,
   type PlannedLine,
@@ -19,6 +20,7 @@ type View =
   | { kind: 'home' }
   | { kind: 'edit'; rep: Repertoire }
   | { kind: 'learn'; rep: Repertoire }
+  | { kind: 'random'; rep: Repertoire }
   | { kind: 'review'; reps: Repertoire[] };
 
 interface RepStats {
@@ -62,6 +64,7 @@ export default function App() {
       {view.kind === 'home' && <Home setView={setView} />}
       {view.kind === 'edit' && <Editor repertoire={view.rep} onBack={() => setView({ kind: 'home' })} />}
       {view.kind === 'learn' && <LearnSession rep={view.rep} onExit={() => setView({ kind: 'home' })} />}
+      {view.kind === 'random' && <RandomSession rep={view.rep} onExit={() => setView({ kind: 'home' })} />}
       {view.kind === 'review' && <ReviewSession reps={view.reps} onExit={() => setView({ kind: 'home' })} />}
     </div>
   );
@@ -70,6 +73,16 @@ export default function App() {
 function LearnSession({ rep, onExit }: { rep: Repertoire; onExit: () => void }) {
   const next = useCallback(async () => planLearnLine(db, rep, Infinity), [rep]);
   return <Trainer mode="learn" nextLine={next} onExit={onExit} />;
+}
+
+function RandomSession({ rep, onExit }: { rep: Repertoire; onExit: () => void }) {
+  const last = useRef<string | undefined>(undefined);
+  const next = useCallback(async () => {
+    const l = await planRandomLine(db, rep, last.current);
+    last.current = l ? l.moves[l.moves.length - 1]?.toFen : undefined;
+    return l;
+  }, [rep]);
+  return <Trainer mode="random" nextLine={next} onExit={onExit} />;
 }
 
 function ReviewSession({ reps, onExit }: { reps: Repertoire[]; onExit: () => void }) {
@@ -193,6 +206,8 @@ function Home({ setView }: { setView: (v: View) => void }) {
                 <td className="actions">
                   <button disabled={s.fresh === 0} onClick={() => setView({ kind: 'learn', rep: s.rep })}>Learn</button>
                   <button disabled={s.due === 0} onClick={() => setView({ kind: 'review', reps: [s.rep] })}>Review</button>
+                  <button disabled={s.cards - s.fresh === 0} title="Quiz a random line you have learned (does not change your schedule)"
+                    onClick={() => setView({ kind: 'random', rep: s.rep })}>Random</button>
                   <button onClick={() => setView({ kind: 'edit', rep: s.rep })}>Edit</button>
                   <label className="button">
                     Import PGN
